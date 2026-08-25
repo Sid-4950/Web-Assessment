@@ -1,0 +1,14 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+instance/
+*.db
+*.sqlite
+*.sqlite3
+.pytest_cache/
+.coverage
+htmlcov/
+migrations/versions/__pycache__/
+.vscode/
+*.egg-info/
