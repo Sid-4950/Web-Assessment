@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Catalogue{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Training catalogue</h1>
+<div class="row g-4">
+  {% for card in cards %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column">
+        <span class="badge text-bg-secondary align-self-start mb-2">{{ card.course.category }}</span>
+        <h2 class="h5 card-title">{{ card.course.title }}</h2>
+        <p class="card-text text-muted small flex-grow-1">{{ card.course.description }}</p>
+        <p class="small text-muted mb-1">
+          {{ card.course.modules|selectattr('is_active')|list|length }} modules ·
+          ~{{ card.course.estimated_minutes }} min
+        </p>
+        <div class="progress mb-2" style="height: 8px;" role="progressbar" aria-valuenow="{{ card.progress.percent }}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar" style="width: {{ card.progress.percent }}%;"></div>
+        </div>
+        <p class="small text-muted mb-3">{{ card.progress.completed }}/{{ card.progress.total }} modules complete</p>
+        {% if card.best_result %}
+        <p class="small mb-3">
+          Best result:
+          <span class="badge {{ 'text-bg-success' if card.best_result.passed else 'text-bg-danger' }}">
+            {{ card.best_result.score_percent }}% — {{ 'Passed' if card.best_result.passed else 'Failed' }}
+          </span>
+        </p>
+        {% endif %}
+        <a href="{{ url_for('training.overview', code=card.course.code) }}" class="btn btn-primary mt-auto">Open course</a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <p class="text-muted">No courses are available right now.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "print_base.html" %}
+{% block title %}Certificate — {{ course.title }}{% endblock %}
+{% block content %}
+<div class="print-header">
+  <div class="org-name">Training Portal</div>
+  <div class="meta">{{ course.title }}<br>Certificate of completion</div>
+</div>
+
+<div class="certificate certificate-page">
+  <p style="text-transform: uppercase; letter-spacing: 0.2em; color: #555;">Certificate of Completion</p>
+  <h1 style="margin: 1rem 0;">{{ learner.full_name }}</h1>
+  <p>has successfully completed</p>
+  <h2 style="margin: 0.5rem 0 1.5rem;">{{ course.title }}</h2>
+  <p>Score: {{ attempt.score_percent }}% &nbsp;·&nbsp; Completed: {{ attempt.submitted_at|local_time('%d %B %Y') }}</p>
+  <p class="code mt-3">Verification code: {{ attempt.verification_code }}</p>
+  <p style="font-size: 0.85rem; color: #555;">
+    Verify this certificate at
+    <a href="{{ url_for('verify.verify', code=attempt.verification_code, _external=true) }}">{{ url_for('verify.verify', code=attempt.verification_code, _external=true) }}</a>
+  </p>
+</div>
+{% endblock %}

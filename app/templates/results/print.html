@@ -1,0 +1,61 @@
+{% extends "print_base.html" %}
+{% block title %}Result — {{ course.title }}{% endblock %}
+{% block content %}
+<div class="print-header">
+  <div class="org-name">Training Portal</div>
+  <div class="meta">
+    {{ course.title }}<br>
+    {{ learner.full_name }} · {{ attempt.submitted_at|local_time }}
+  </div>
+</div>
+
+<div class="score-summary">
+  <h1 style="margin-top:0;">{{ 'PASSED' if attempt.passed else 'FAILED' }}</h1>
+  <p>Attempt {{ attempt.attempt_number }} — Score {{ attempt.score_percent }}% (pass mark {{ course.pass_mark_percent }}%)</p>
+  <p>Points: {{ attempt.points_awarded }} / {{ attempt.points_possible }}
+    {% if time_taken %} · Time taken: {{ (time_taken.total_seconds() // 60)|int }} min {{ (time_taken.total_seconds() % 60)|int }} sec{% endif %}
+  </p>
+</div>
+
+<h2>Score by topic</h2>
+<table class="question-review-table" style="margin-bottom: 1.5rem;">
+  <thead><tr><th>Topic</th><th>Points</th><th>Percent</th></tr></thead>
+  <tbody>
+    {% for t in topics %}
+    <tr><td>{{ t.topic }}</td><td>{{ t.awarded }} / {{ t.possible }}</td><td>{{ t.percent }}%</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Question review</h2>
+<table class="question-review-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Question</th>
+      <th>Your answer</th>
+      <th>Result</th>
+      {% if reveal %}<th>Correct answer</th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr class="question-block">
+      <td>{{ row.position }}</td>
+      <td>{{ row.text }}</td>
+      <td>
+        {% for option in row.options %}{% if option.was_selected %}{{ option.text }}<br>{% endif %}{% endfor %}
+        {% if not row.answered %}<em>Not answered</em>{% endif %}
+      </td>
+      <td>{{ 'Correct' if row.is_correct else 'Incorrect' }} ({{ row.points_awarded }}/{{ row.points_possible }})</td>
+      {% if reveal %}
+      <td>
+        {% for option in row.options %}{% if option.is_correct_option %}{{ option.text }}<br>{% endif %}{% endfor %}
+        {% if row.explanation %}<div style="font-size:0.8em; color:#333;">{{ row.explanation }}</div>{% endif %}
+      </td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

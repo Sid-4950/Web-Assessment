@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('training.catalogue') }}" class="small">&larr; Back to catalogue</a>
+<h1 class="h3 mt-2">{{ course.title }}</h1>
+<p class="text-muted">{{ course.description }}</p>
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-7">
+    <h2 class="h5">Modules</h2>
+    <ul class="list-group mb-4">
+      {% for module in modules %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <a href="{{ url_for('training.module_view', code=course.code, order_index=module.order_index) }}">
+          {{ module.order_index }}. {{ module.title }}
+        </a>
+        {% if module.id in completed_ids %}
+        <span class="badge text-bg-success">Complete</span>
+        {% else %}
+        <span class="badge text-bg-secondary">Not started</span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="progress mb-4" style="height: 10px;">
+      <div class="progress-bar" style="width: {{ progress.percent }}%;"></div>
+    </div>
+    <p class="text-muted small">{{ progress.completed }}/{{ progress.total }} modules complete ({{ progress.percent }}%)</p>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5 card-title">Assessment</h2>
+        <ul class="list-unstyled small text-muted mb-3">
+          <li>{{ course.question_count }} questions, drawn at random from the question bank</li>
+          <li>Pass mark: {{ course.pass_mark_percent }}%</li>
+          <li>Time limit: {{ course.time_limit_minutes ~ ' minutes' if course.time_limit_minutes else 'Untimed' }}</li>
+          <li>Attempts: {{ course.max_attempts if course.max_attempts else 'Unlimited' }}
+            {% if eligibility.attempts_used %} — {{ eligibility.attempts_used }} used{% endif %}
+            {% if eligibility.attempts_remaining is not none %} ({{ eligibility.attempts_remaining }} remaining){% endif %}
+          </li>
+          {% if course.cooldown_minutes %}<li>Cooldown between attempts: {{ course.cooldown_minutes }} minutes</li>{% endif %}
+          <li>{{ 'Answers shown after submission' if course.show_answers_after_submit else 'Correctness shown per question; correct options are not revealed' }}</li>
+        </ul>
+
+        {% if best_result %}
+        <p class="small mb-3">
+          Best result:
+          <span class="badge {{ 'text-bg-success' if best_result.passed else 'text-bg-danger' }}">
+            {{ best_result.score_percent }}% — {{ 'Passed' if best_result.passed else 'Failed' }}
+          </span>
+          <a href="{{ url_for('results.show', attempt_id=best_result.id) }}" class="small ms-1">view</a>
+        </p>
+        {% endif %}
+
+        {% if eligibility.resume_attempt %}
+        <form action="{{ url_for('assessment.start', code=course.code) }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-warning w-100">Resume assessment</button>
+        </form>
+        {% if eligibility.resume_attempt.expires_at %}
+        <p class="small text-muted mt-2">Time remaining: {{ ((eligibility.resume_attempt.expires_at - now).total_seconds() // 60)|int }} min</p>
+        {% endif %}
+        {% elif eligibility.can_start %}
+        <form action="{{ url_for('assessment.start', code=course.code) }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-primary w-100">Start assessment</button>
+        </form>
+        {% else %}
+        <button type="button" class="btn btn-primary w-100" disabled>Start assessment</button>
+        <p class="small text-danger mt-2">{{ eligibility.reason }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

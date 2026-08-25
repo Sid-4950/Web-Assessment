@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Question {{ position }} of {{ total }}{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-lg-3 mb-4 order-lg-2">
+    {% if remaining_seconds is not none %}
+    <div class="card mb-3">
+      <div class="card-body text-center">
+        <div class="small text-muted">Time remaining</div>
+        <div id="timer" class="h4 mb-0" data-remaining="{{ remaining_seconds }}">--:--</div>
+      </div>
+    </div>
+    {% endif %}
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h6">Questions</h2>
+        <div class="d-flex flex-wrap gap-1">
+          {% for item in nav %}
+          <a href="{{ url_for('assessment.question_view', attempt_id=attempt.id, position=item.position) }}"
+             class="btn btn-sm {{ 'btn-primary' if item.position == position else ('btn-success' if item.answered else 'btn-outline-secondary') }} position-relative">
+            {{ item.position }}
+            {% if item.flagged %}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning">&nbsp;</span>{% endif %}
+          </a>
+          {% endfor %}
+        </div>
+        <a href="{{ url_for('assessment.review', attempt_id=attempt.id) }}" class="btn btn-outline-primary btn-sm w-100 mt-3">Go to review</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-9 order-lg-1">
+    <p class="text-muted small mb-1">Question {{ position }} of {{ total }}</p>
+    <div class="progress mb-3" style="height: 6px;">
+      <div class="progress-bar" style="width: {{ (position / total * 100)|round(0) }}%;"></div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <p class="lead">{{ aq.question.text }}</p>
+
+        <form method="post" action="{{ url_for('assessment.answer', attempt_id=attempt.id) }}" id="answer-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="position" value="{{ position }}">
+          {% set input_type = 'checkbox' if aq.question.qtype.value == 'MULTI_SELECT' else 'radio' %}
+          {% for option in options %}
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="{{ input_type }}" name="option_id" value="{{ option.id }}"
+                   id="opt-{{ option.id }}" {% if option.id in selected %}checked{% endif %}>
+            <label class="form-check-label" for="opt-{{ option.id }}">{{ option.text }}</label>
+          </div>
+          {% endfor %}
+          <div class="d-flex align-items-center gap-2 mt-3">
+            <button type="submit" class="btn btn-primary btn-sm">Save answer</button>
+            <span id="save-status" class="small text-muted"></span>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between">
+      <div>
+        {% if position > 1 %}
+        <a class="btn btn-outline-secondary" href="{{ url_for('assessment.question_view', attempt_id=attempt.id, position=position - 1) }}">&larr; Previous</a>
+        {% endif %}
+      </div>
+      <div class="d-flex gap-2">
+        <form action="{{ url_for('assessment.toggle_flag', attempt_id=attempt.id) }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="position" value="{{ position }}">
+          <button type="submit" class="btn btn-outline-warning">
+            {{ 'Unflag' if aq.flagged else 'Flag for review' }}
+          </button>
+        </form>
+        {% if position < total %}
+        <a class="btn btn-outline-secondary" href="{{ url_for('assessment.question_view', attempt_id=attempt.id, position=position + 1) }}">Next &rarr;</a>
+        {% else %}
+        <a class="btn btn-primary" href="{{ url_for('assessment.review', attempt_id=attempt.id) }}">Go to review &rarr;</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var form = document.getElementById('answer-form');
+  var status = document.getElementById('save-status');
+  function csrfToken() {
+    return document.querySelector('meta[name="csrf-token"]').content;
+  }
+  function autosave() {
+    var formData = new FormData(form);
+    if (status) status.textContent = 'Saving…';
+    fetch(form.action, {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'fetch', 'X-CSRFToken': csrfToken() },
+      body: formData
+    })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (data) {
+        if (status) status.textContent = data.ok ? 'Saved' : 'Could not save';
+      })
+      .catch(function () {
+        if (status) status.textContent = 'Could not save (offline?)';
+      });
+  }
+  if (form) {
+    form.querySelectorAll('input[type=radio], input[type=checkbox]').forEach(function (el) {
+      el.addEventListener('change', autosave);
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      autosave();
+    });
+  }
+
+  var timerEl = document.getElementById('timer');
+  if (timerEl) {
+    var remaining = parseInt(timerEl.getAttribute('data-remaining'), 10);
+    function render() {
+      if (remaining <= 0) {
+        timerEl.textContent = '0:00';
+        timerEl.parentElement.parentElement.classList.add('border', 'border-danger');
+        return;
+      }
+      var m = Math.floor(remaining / 60);
+      var s = remaining % 60;
+      timerEl.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+      if (remaining <= 60) {
+        timerEl.classList.add('text-danger');
+      } else if (remaining <= 300) {
+        timerEl.classList.add('text-warning');
+      }
+    }
+    render();
+    setInterval(function () {
+      remaining -= 1;
+      render();
+      // Display only — the server is authoritative on expiry. This just
+      // stops counting into negative numbers in the browser.
+      if (remaining < 0) remaining = 0;
+    }, 1000);
+  }
+})();
+</script>
+{% endblock %}

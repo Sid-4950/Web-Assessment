@@ -1,0 +1,150 @@
+/* Printable result / certificate layout.
+   Loaded only by print_base.html — no app chrome, no nav, no footer. */
+
+:root {
+  --print-fg: #000;
+  --print-bg: #fff;
+  --print-muted: #444;
+  --print-border: #999;
+}
+
+html, body.print-body {
+  background: var(--print-bg);
+  color: var(--print-fg);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.print-toolbar {
+  padding: 1rem;
+  text-align: right;
+}
+
+.print-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 3rem;
+}
+
+.print-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 2px solid var(--print-border);
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.5rem;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.print-header .org-name {
+  font-weight: bold;
+}
+
+.print-header .meta {
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--print-muted);
+}
+
+.score-summary {
+  border: 1px solid var(--print-border);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.question-block {
+  border-bottom: 1px solid #ccc;
+  padding: 0.75rem 0;
+}
+
+.question-review-table thead {
+  display: table-header-group; /* repeat header row on every printed page */
+}
+
+.question-review-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.question-review-table th,
+.question-review-table td {
+  border: 1px solid var(--print-border);
+  padding: 6px 8px;
+  font-size: 0.85rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.certificate {
+  border: 3px double #333;
+  padding: 3rem 2rem;
+  text-align: center;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.certificate .code {
+  font-family: 'Courier New', monospace;
+  letter-spacing: 0.15em;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  html, body.print-body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  /* No background fills, no dark cards — avoid eating toner. */
+  * {
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .score-summary,
+  .certificate,
+  .print-header {
+    border-color: #000 !important;
+  }
+
+  .question-block,
+  .score-summary {
+    page-break-inside: avoid;
+  }
+
+  .certificate-page {
+    page-break-before: always;
+  }
+
+  /* External links: show the URL after the link text. Internal
+     navigation links don't appear on print pages, so this only ever
+     fires on genuinely external (http/https) hrefs. */
+  .print-page a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: #333;
+  }
+
+  @page {
+    size: auto;
+    margin: 18mm 14mm 22mm;
+    /* CSS Paged Media page-number margin boxes. Support varies by
+       engine (Firefox honours this; Chrome currently ignores @page
+       margin-box content) — see README for the fallback (the
+       browser's own print "headers and footers" option). */
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-size: 9pt;
+      color: #333;
+    }
+  }
+}
+
+@media print and (width: 8.5in) {
+  /* Letter-specific tweak: slightly tighter side margins so the
+     question-review table doesn't clip at the right edge. */
+  @page {
+    margin: 18mm 12mm 22mm;
+  }
+}

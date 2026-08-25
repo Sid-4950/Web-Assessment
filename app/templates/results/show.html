@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Result{% endblock %}
+{% block content %}
+<div class="card mb-4">
+  <div class="card-body">
+    <h1 class="h3 mb-1">{{ 'Passed' if attempt.passed else 'Failed' }}</h1>
+    <p class="text-muted mb-3">{{ course.title }} — attempt {{ attempt.attempt_number }}</p>
+    <div class="row">
+      <div class="col-sm-4">
+        <div class="small text-muted">Score</div>
+        <div class="h4">{{ attempt.score_percent }}%</div>
+      </div>
+      <div class="col-sm-4">
+        <div class="small text-muted">Pass mark</div>
+        <div class="h4">{{ course.pass_mark_percent }}%</div>
+      </div>
+      <div class="col-sm-4">
+        <div class="small text-muted">Points</div>
+        <div class="h4">{{ attempt.points_awarded }} / {{ attempt.points_possible }}</div>
+      </div>
+    </div>
+    {% if time_taken %}
+    <p class="small text-muted mt-2">Time taken: {{ (time_taken.total_seconds() // 60)|int }} min {{ (time_taken.total_seconds() % 60)|int }} sec</p>
+    {% endif %}
+    {% if attempt.status.value == 'EXPIRED' %}
+    <p class="small text-warning">This attempt was closed automatically when the time limit expired.</p>
+    {% endif %}
+
+    <div class="d-flex gap-2 mt-3">
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('results.print_view', attempt_id=attempt.id) }}" target="_blank">Print result</a>
+      {% if attempt.passed %}
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('results.certificate', attempt_id=attempt.id) }}" target="_blank">View certificate</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<h2 class="h5">Score by topic</h2>
+<table class="table mb-4">
+  <thead><tr><th>Topic</th><th>Points</th><th>Percent</th></tr></thead>
+  <tbody>
+    {% for t in topics %}
+    <tr>
+      <td>{{ t.topic }}</td>
+      <td>{{ t.awarded }} / {{ t.possible }}</td>
+      <td>
+        {{ t.percent }}%
+        {% if t.percent < course.pass_mark_percent %}
+        <a class="small ms-2" href="{{ url_for('training.overview', code=course.code) }}">review modules</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2 class="h5">Question review</h2>
+<div class="mb-4">
+  {% for row in rows %}
+  <div class="card mb-2">
+    <div class="card-body">
+      <div class="d-flex justify-content-between">
+        <strong>Q{{ row.position }}. {{ row.text }}</strong>
+        <span class="badge {{ 'text-bg-success' if row.is_correct else 'text-bg-danger' }}">
+          {{ 'Correct' if row.is_correct else 'Incorrect' }}
+        </span>
+      </div>
+      <p class="small text-muted mb-1">Topic: {{ row.topic }} · {{ row.points_awarded }}/{{ row.points_possible }} pts</p>
+      <ul class="list-unstyled mb-2">
+        {% for option in row.options %}
+        <li class="{{ 'fw-bold' if option.was_selected else '' }}">
+          {{ '☑' if option.was_selected else '☐' }} {{ option.text }}
+          {% if reveal and option.is_correct_option %}<span class="text-success small">(correct)</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% if reveal and row.explanation %}
+      <p class="small text-muted mb-0"><em>{{ row.explanation }}</em></p>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if eligibility.resume_attempt is none and eligibility.can_start %}
+<a class="btn btn-primary" href="{{ url_for('training.overview', code=course.code) }}">Retake assessment</a>
+{% elif not eligibility.can_start and eligibility.retry_after %}
+<p class="text-muted small">You can retry after {{ eligibility.retry_after|local_time }}.</p>
+{% endif %}
+{% endblock %}
