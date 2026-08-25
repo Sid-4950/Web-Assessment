@@ -30,6 +30,7 @@ python-dotenv==1.2.3
 six==1.17.0
 SQLAlchemy==2.0.52
 typing_extensions==4.16.0
+tzdata==2026.3
 webencodings==0.6.1
 Werkzeug==3.1.8
 WTForms==3.2.2

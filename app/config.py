@@ -8,6 +8,8 @@ from __future__ import annotations
 import os
 from datetime import timedelta
 
+from sqlalchemy.pool import StaticPool
+
 
 def _bool_env(name: str, default: bool = False) -> bool:
     val = os.environ.get(name)
@@ -78,6 +80,13 @@ class TestingConfig(Config):
     TESTING = True
     DEBUG = False
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
+    # StaticPool + a shared connection keeps the same in-memory database
+    # visible across the multiple connections Flask-SQLAlchemy opens
+    # during a test (each request otherwise gets a fresh :memory: db).
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "poolclass": StaticPool,
+        "connect_args": {"check_same_thread": False},
+    }
     WTF_CSRF_ENABLED = False
     SECRET_KEY = "testing-secret-key"
 
