@@ -8,8 +8,44 @@ result — with a verifiable certificate on a pass.
 
 Flask 3 (app factory + blueprints) · Flask-SQLAlchemy 2.x · SQLite (dev)
 behind `DATABASE_URL` · Flask-Migrate/Alembic · Flask-Login · Flask-WTF
-(CSRF) · Jinja2, server-rendered · Bootstrap 5 via CDN · vanilla JS only.
-No SPA framework, no raw SQL, no secrets in code.
+(CSRF) · Jinja2, server-rendered · Bootstrap 5 via CDN (grid/utilities/JS
+behaviours only — its visual identity is fully overridden) · vanilla JS
+only. No SPA framework, no raw SQL, no secrets in code.
+
+### Design system
+
+The UI/UX is the same design system as the sibling **Learning Portal**
+project (`../Learning Portal`), carried over so the two internal tools
+read as one product family:
+
+- `static/css/tokens.css` — colour ramps, semantic tokens (chrome /
+  data-surface zoning, four status colours, four category colours),
+  type scale, spacing, dark mode (follows the OS preference, no toggle).
+- `static/css/app.css` — Bootstrap variable overrides plus this app's
+  own additions (`.lesson-content` prose, the timer, question-nav grid)
+  at the bottom, clearly marked as this project's own on top of the
+  copied base.
+- Self-hosted variable fonts (Inter for body/table text, Archivo for
+  page titles and the two ranked KPI numerals), copied from the source
+  project's already-subsetted `.woff2` files.
+- Two-band masthead + footer (`templates/partials/_header.html` /
+  `_footer.html`), a toast-based flash system (`static/js/toast.js`,
+  `templates/macros/_toast.html`), and a shared macro library
+  (`templates/macros/`) — status badges, category chips, KPI cards,
+  empty states — adapted from the Learning Portal's inventory to this
+  app's domain (module/attempt status instead of assignment status).
+- The footer's Help/Policies links point to real stub routes
+  (`app/info/`), not `#` anchors, matching the source project's rule
+  that a chrome link needs a real destination.
+- `static/css/print.css` and the certificate/print layouts are
+  **unchanged** — printing has its own, deliberately separate
+  black-on-white/ink-conscious design already built for this project
+  (see section 8 below), and the Learning Portal has no printable
+  output to match against.
+
+Full rationale for every token/contrast/dark-mode decision lives in the
+source project's `DESIGN.md` — not duplicated here since this app didn't
+originate the system, it adopted it.
 
 ## Setup
 
@@ -123,6 +159,8 @@ as one of them shows the "complete all modules first" gated state.
 | `/results/attempt/<id>/print` | GET | Standalone printable result (`window.print()`) |
 | `/results/attempt/<id>/certificate` | GET | Printable certificate (pass only) |
 | `/verify/<code>` | GET | Public certificate verification — no login required |
+| `/help` | GET | Footer stub: contact the training team |
+| `/policies/<slug>` | GET | Footer stub: assessment / privacy / accessibility policy placeholders |
 
 ## The integrity model, and its limits
 

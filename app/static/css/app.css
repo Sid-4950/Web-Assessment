@@ -1,24 +1,900 @@
+/* ==========================================================================
+   Learning Portal — app.css
+   Bootstrap is kept for grid, responsive utilities, and JS behaviours only.
+   Its visual identity is retired here by overriding the same CSS custom
+   properties Bootstrap's own compiled components read from, scoped to each
+   component, plus a small set of new rules for things Bootstrap has no
+   opinion on (the time runway, chart cards, density modes, toasts).
+   Tokens live in tokens.css — this file never hardcodes a colour or size.
+   ========================================================================== */
+
+/* ---- Global Bootstrap variable overrides ------------------------------ */
+:root {
+  --bs-body-font-family: var(--font-body);
+  --bs-body-font-size: var(--text-sm);
+  --bs-body-color: var(--text-primary);
+  /* Bootstrap utilities like .text-body/.text-body-secondary read the RGB
+     triplet, not --bs-body-color itself -- left undefined, they silently
+     fall back to Bootstrap's own hardcoded default instead of inheriting
+     the token (caught by axe-core in dark mode: .text-body rendered as
+     near-black text on a dark card). CSS can't derive R,G,B from the hex
+     custom property, so this is redefined alongside --text-primary's
+     light/dark swap rather than computed. */
+  --bs-body-color-rgb: 38, 36, 33;
+  --bs-body-bg: var(--surface-page);
+  --bs-border-color: var(--border);
+  --bs-border-color-translucent: var(--border);
+  --bs-link-color: var(--link-color);
+  --bs-link-hover-color: var(--link-hover-color);
+  --bs-emphasis-color: var(--text-primary);
+  --bs-secondary-color: var(--text-muted);
+  --bs-primary: var(--signal);
+  --bs-primary-rgb: 0, 116, 121;
+  --bs-focus-ring-color: rgba(0, 116, 121, 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* neutral-50, matching --text-primary's dark-mode swap in tokens.css */
+    --bs-body-color-rgb: 246, 245, 243;
+  }
+}
+
+* { -webkit-font-smoothing: antialiased; }
+
+html { scroll-behavior: auto; }
+
+body {
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Footer stays pinned to the bottom of the viewport on short pages instead
+   of riding up under the content -- a flex column with the toast stack +
+   <main> allowed to grow (flex: 1 0 auto) and the footer/header fixed to
+   their own size. Not position:sticky/fixed (the footer would then float
+   over content while scrolling on a long page); this only affects pages
+   short enough that the footer wouldn't otherwise reach the bottom. Only
+   applies to body.has-chrome -- the login page has its own centred
+   full-bleed layout untouched by this. */
+body.has-chrome {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body.has-chrome main {
+  flex: 1 0 auto;
+}
+body.has-chrome .masthead,
+body.has-chrome .app-footer {
+  flex-shrink: 0;
+}
+
+/* Bootstrap's compiled reboot hardcodes `a { color: #0d6efd }` rather than
+   reading --bs-link-color for the bare element selector (only some
+   components consume the variable) -- --bs-link-color's value was
+   correct at inspection time but never actually applied. Direct override,
+   after bootstrap.min.css in source order so it wins outright. Caught by
+   axe-core in dark mode: unstyled table links stayed Bootstrap-blue,
+   which doesn't clear 4.5:1 against a dark card. */
+a { color: var(--link-color); }
+a:hover { color: var(--link-hover-color); }
+
+h1, h2, h3, h4, h5, h6, .display-font {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: var(--leading-tight);
+}
+
+table, .numeral { font-variant-numeric: tabular-nums; }
+
+/* ---- Skip link ---------------------------------------------------------- */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 2000;
+  background: var(--signal);
+  color: #fff;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 0 0 var(--radius-sm) 0;
+}
+.skip-link:focus {
+  left: 0;
+}
+
+/* ---- Focus ring (visible everywhere, never suppressed) ----------------- */
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---- Masthead (chrome zone: saturated on purpose — see DESIGN.md §1) --- */
+.masthead { position: sticky; top: 0; z-index: 1030; }
+
+.masthead-band1 {
+  background: var(--chrome-band1-bg);
+  color: var(--chrome-band1-text);
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: #fff;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-lg);
+  letter-spacing: -0.01em;
+}
+.wordmark-mark { color: var(--brand-200); flex: none; }
+
+.primary-nav, .primary-nav-mobile {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: var(--space-4);
+}
+.primary-nav-mobile { flex-direction: column; gap: 0; border-top: 1px solid var(--brand-700); padding-top: var(--space-2); }
+.primary-nav a, .primary-nav-mobile a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--chrome-band1-text-muted);
+  text-decoration: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  padding: var(--space-3) 0;
+}
+.primary-nav-mobile a { padding: var(--space-2) 0; }
+.primary-nav a:hover, .primary-nav-mobile a:hover { color: #fff; }
+.primary-nav a.active, .primary-nav-mobile a.active {
+  color: #fff;
+  font-weight: 700;
+}
+.primary-nav a.active::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+  background: var(--chrome-band1-active);
+  border-radius: 2px;
+}
+.primary-nav-mobile a.active { border-left: 3px solid var(--chrome-band1-active); padding-left: var(--space-2); }
+
+.nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--status-overdue-text);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.nav-badge-toggler { position: absolute; top: 2px; right: 2px; }
+.navbar-toggler {
+  position: relative;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+.navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255,255,255,0.9%29' stroke-width='2' stroke-linecap='round' stroke-miterlimit='10' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+.user-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: none;
+  border: 0;
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+}
+.user-menu-trigger:hover { background: rgba(255, 255, 255, 0.1); }
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--brand-200);
+  color: var(--brand-900);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  flex: none;
+}
+
+.masthead-band2 {
+  background: var(--chrome-band2-bg);
+  border-bottom: 1px solid var(--chrome-band2-border);
+  padding: var(--space-3) 0;
+}
+.page-breadcrumb {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+.page-breadcrumb a { color: var(--text-muted); }
+.page-title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: var(--text-primary);
+}
+.page-action { flex: none; }
+.page-filters { margin-top: var(--space-2); }
+
+/* ---- Login: the one page without app chrome, so it gets its own
+   full-bleed treatment instead — the previous no-gradient rule still
+   holds here (that's reserved for the masthead), so this is a flat,
+   saturated brand fill, not a gradient. ---------------------------------- */
+body.no-chrome {
+  background: var(--brand-800);
+  min-height: 100vh;
+}
+body.no-chrome main {
+  padding: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.login-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-4);
+  width: 100%;
+}
+.login-wordmark {
+  font-size: var(--text-xl);
+  color: #fff;
+}
+.login-wordmark .wordmark-mark, .login-wordmark svg { color: var(--brand-200); }
+.login-card {
+  background: var(--surface-raised);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-raised);
+  padding: var(--space-8);
+  width: 100%;
+  max-width: 380px;
+}
+
+/* ---- Footer (structure zone, muted, never sticky) ----------------------- */
+.app-footer {
+  background: var(--footer-bg);
+  border-top: 1px solid var(--footer-border);
+  color: var(--footer-text);
+  padding: var(--space-8) 0 var(--space-6);
+  margin-top: var(--space-12);
+  font-size: var(--text-xs);
+}
+.footer-heading {
+  font-weight: 700;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.6875rem;
+  margin-bottom: var(--space-2);
+}
+.footer-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.footer-links a { color: var(--footer-text); text-decoration: none; }
+.footer-links a:hover { color: var(--brand); text-decoration: underline; }
+.footer-copy { color: var(--footer-text-muted); margin: 0; }
+.env-badge {
+  display: inline-block;
+  background: var(--warning-tint);
+  color: #7a4a06;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---- Buttons -------------------------------------------------------------
+   Rewrite each variant's own scoped custom properties (the values Sass
+   baked in at build time) rather than fighting the compiled rule. */
+.btn {
+  --bs-btn-border-radius: var(--radius-sm);
+  --bs-btn-font-weight: 600;
+  --bs-btn-focus-box-shadow: none;
+  font-size: var(--text-sm);
+  transition: background-color var(--duration-fast) var(--ease-out),
+              border-color var(--duration-fast) var(--ease-out);
+}
+.btn-primary {
+  --bs-btn-bg: var(--signal);
+  --bs-btn-border-color: var(--signal);
+  --bs-btn-hover-bg: var(--signal-strong);
+  --bs-btn-hover-border-color: var(--signal-strong);
+  --bs-btn-active-bg: var(--signal-strong);
+  --bs-btn-active-border-color: var(--signal-strong);
+  --bs-btn-disabled-bg: var(--signal);
+  --bs-btn-disabled-border-color: var(--signal);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--link-color);
+  --bs-btn-border-color: var(--border-strong);
+  --bs-btn-hover-bg: var(--signal-tint);
+  --bs-btn-hover-color: var(--signal-strong);
+  --bs-btn-hover-border-color: var(--signal);
+  --bs-btn-active-bg: var(--signal-tint);
+  --bs-btn-active-color: var(--signal-strong);
+}
+.btn-outline-secondary {
+  --bs-btn-color: var(--text-muted);
+  --bs-btn-border-color: var(--border-strong);
+  --bs-btn-hover-bg: var(--surface-sunken);
+  --bs-btn-hover-color: var(--text-primary);
+  --bs-btn-hover-border-color: var(--border-strong);
+}
+/* Fills paired with white text always use the fixed -solid/-solid tone,
+   never the bare mode-aware alias (which swaps to a *lighter* tone in dark
+   mode for text-on-dark-surface legibility -- exactly wrong for a filled
+   button, where white text needs a tone dark/saturated enough to hold
+   against, in both modes). Caught by axe-core in dark mode: white-on-light
+   -on-dark-green was failing on "Mark complete". */
+.btn-success {
+  --bs-btn-bg: var(--status-completed-solid);
+  --bs-btn-border-color: var(--status-completed-solid);
+  --bs-btn-hover-bg: #175f42;
+  --bs-btn-hover-border-color: #175f42;
+}
+.btn-outline-danger {
+  /* Resting text/border: the mode-aware alias (lighter in dark mode, so it
+     still clears 4.5:1 against a dark card). Hover fill: always the fixed
+     solid tone, with explicit white hover text -- a light dark-mode text
+     colour would go invisible against its own hover fill otherwise. */
+  --bs-btn-color: var(--danger);
+  --bs-btn-border-color: var(--danger);
+  --bs-btn-hover-bg: var(--danger-solid);
+  --bs-btn-hover-border-color: var(--danger-solid);
+  --bs-btn-hover-color: #fff;
+}
+.btn-outline-success {
+  --bs-btn-color: var(--status-completed);
+  --bs-btn-border-color: var(--status-completed);
+  --bs-btn-hover-bg: var(--status-completed-solid);
+  --bs-btn-hover-border-color: var(--status-completed-solid);
+  --bs-btn-hover-color: #fff;
+}
+.btn-sm { --bs-btn-font-size: var(--text-xs); }
+
+/* ---- Form controls -------------------------------------------------------*/
+.form-control, .form-select {
+  --bs-body-color: var(--text-primary);
+  border-color: var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--signal);
+  box-shadow: 0 0 0 3px rgba(46, 90, 107, 0.15);
+}
+.form-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.form-check-input:checked {
+  background-color: var(--signal);
+  border-color: var(--signal);
+}
+.invalid-feedback, .text-danger.small { color: var(--danger) !important; }
+
+/* ---- Cards ---------------------------------------------------------------*/
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  background: var(--surface-raised);
+}
+.card-header {
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  padding: var(--space-3) var(--space-4);
+}
+
+/* ---- Tables ---------------------------------------------------------------
+   Default density is "comfortable" (--row-h-comfortable). The .density-compact
+   modifier (toggled + persisted per screen) switches to --row-h-compact. */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--border);
+  font-size: var(--text-xs);
+  margin-bottom: 0;
+}
+.table > :not(caption) > * > * {
+  padding: var(--space-3) var(--space-3);
+  vertical-align: middle;
+  height: var(--row-h-comfortable);
+}
+.density-compact .table > :not(caption) > * > * {
+  padding: var(--space-1) var(--space-2);
+  height: var(--row-h-compact);
+  font-size: var(--text-xs);
+}
+.table thead th {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--surface-raised);
+}
+.table tbody tr:hover { background: var(--surface-sunken); }
+.table tbody tr[data-href] { cursor: pointer; }
+.sticky-scroll-area {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.table-sticky-head thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+.table-sticky-col tbody td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--surface-raised);
+  box-shadow: 1px 0 0 var(--border);
+}
+/* The header's own first cell is sticky on BOTH axes at once, so it must
+   outrank both the plain sticky header cells (z-index 3) and the sticky
+   body column (z-index 2) -- otherwise this selector's extra specificity
+   (over ".table-sticky-head thead th") silently drags its z-index back
+   down to 2, and body rows scrolling underneath win the paint order tie. */
+.table-sticky-col thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: var(--surface-raised);
+  box-shadow: 1px 0 0 var(--border);
+}
+
+/* Row emphasis: overdue / due-soon. Border, not colour alone — the runway
+   and status badge already carry the semantic meaning; this is a scan aid. */
+.row-overdue { background: var(--row-overdue-bg); }
+.row-due-soon { border-left: 3px solid var(--status-in-progress); }
+
+/* ---- Pagination ------------------------------------------------------- */
+.pagination .page-link {
+  color: var(--text-primary);
+  border-color: var(--border);
+  font-size: var(--text-xs);
+}
+.pagination .page-item.active .page-link {
+  background: var(--signal);
+  border-color: var(--signal);
+}
+.pagination .page-link:hover { background: var(--surface-sunken); }
+/* Bootstrap's own .page-item.disabled .page-link rule (3 classes) outranks
+   the plain rule above (2 classes) and sets its own hardcoded grey --
+   caught by axe-core in dark mode, where that grey was unreadable against
+   a dark pagination background. */
+.pagination .page-item.disabled .page-link { color: var(--text-muted); background: transparent; }
+
+/* ---- Alerts / toasts --------------------------------------------------- */
+.alert { border-radius: var(--radius-md); border: 1px solid transparent; font-size: var(--text-sm); }
+.alert-success { background: var(--status-completed-tint); color: var(--status-completed-text); border-color: var(--border); }
+.alert-danger  { background: var(--danger-tint); color: #8c1f18; border-color: var(--border); }
+.alert-warning { background: var(--warning-tint); color: #7a4a06; border-color: var(--border); }
+.alert-info    { background: var(--status-in-progress-tint); color: var(--status-in-progress-text); border-color: var(--border); }
+
+.toast-stack {
+  position: fixed;
+  bottom: var(--space-6);
+  right: var(--space-6);
+  z-index: 1080;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.toast-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  background: var(--neutral-900);
+  color: #fff;
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--text-muted);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  box-shadow: var(--shadow-raised);
+  min-width: 240px;
+  max-width: 340px;
+  transform: translateY(8px);
+  opacity: 0;
+  transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base) var(--ease-out);
+}
+.toast-item.is-visible { transform: translateY(0); opacity: 1; }
+.toast-item svg { flex: none; margin-top: 2px; }
+.toast-item.toast-success { border-left-color: var(--status-completed); }
+.toast-item.toast-danger  { border-left-color: var(--danger); }
+.toast-item.toast-warning { border-left-color: var(--warning); }
+.toast-item.toast-info    { border-left-color: var(--status-in-progress); }
+.toast-item .toast-close {
+  margin-left: auto;
+  background: none;
+  border: 0;
+  color: rgba(255, 255, 255, 0.6);
+  line-height: 1;
+  font-size: 1rem;
+  padding: 0 0 0 var(--space-2);
+  cursor: pointer;
+}
+.toast-item .toast-close:hover { color: #fff; }
+
+/* ---- Status badge ------------------------------------------------------- */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 3px var(--space-2) 3px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.status-badge svg { flex: none; }
+.status-not-started { background: var(--status-not-started-tint); color: var(--status-not-started-text); }
+.status-in-progress  { background: var(--status-in-progress-tint); color: var(--status-in-progress-text); }
+.status-completed    { background: var(--status-completed-tint); color: var(--status-completed-text); }
+.status-overdue      { background: var(--status-overdue-tint); color: var(--status-overdue-text); }
+
+/* ---- Category chips (structure zone: mid-saturation, distinct from and
+   quieter than the status colours above) — same visual language, lower
+   stakes. Same category = same colour everywhere, including chart series
+   (see hr-charts.js / chart-theme.js's categoryColor()). Department bars
+   in HR charts reuse this same four-colour set (see DESIGN.md's palette
+   cap: four status + four category + brand + accent, no tenth colour). */
+.category-chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 3px var(--space-2);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+.category-compliance  { background: var(--category-compliance-tint); color: var(--category-compliance-text); }
+.category-technical   { background: var(--category-technical-tint); color: var(--category-technical-text); }
+.category-leadership  { background: var(--category-leadership-tint); color: var(--category-leadership-text); }
+.category-soft-skills { background: var(--category-soft-skills-tint); color: var(--category-soft-skills-text); }
+
+/* Mandatory: a shape (a small filled dot), not a fifth colour -- the
+   palette is already carrying four status + four category colours. */
+.mandatory-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.mandatory-marker::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  display: inline-block;
+}
+
+/* ---- KPI cards: ranked (primary) vs secondary strip --------------------- */
+.kpi-primary {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  padding: var(--space-4) var(--space-6);
+}
+.kpi-primary .kpi-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.kpi-primary .kpi-value {
+  font-family: var(--font-display);
+  font-size: var(--text-xxl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin-top: var(--space-2);
+}
+.kpi-primary.tone-danger .kpi-value { color: var(--status-overdue); }
+.kpi-primary.tone-good .kpi-value { color: var(--status-completed); }
+
+.kpi-secondary {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  padding: var(--space-3);
+}
+.kpi-secondary .kpi-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.kpi-secondary .kpi-value {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+/* ---- Time runway (signature element) ------------------------------------
+   Track spans assigned_date -> due_date (clamped 7-90d visual scale, computed
+   server-side into a 0-100 position). A slim progress fill, a "today" tick in
+   --signal, and an overdue row overruns the track's own right edge. */
+.runway {
+  position: relative;
+  width: 100%;
+  min-width: 120px;
+  max-width: 190px;
+}
+.runway-track {
+  position: relative;
+  height: 8px;
+  background: var(--surface-sunken);
+  border-radius: 999px;
+  overflow: visible;
+}
+.runway-fill {
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  border-radius: 999px;
+  background: var(--status-in-progress);
+}
+.runway-fill.is-completed { background: var(--status-completed); }
+.runway-fill.is-not-started { width: 0 !important; }
+.runway-today {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 14px;
+  background: var(--signal);
+  border-radius: 1px;
+}
+.runway-overrun {
+  position: absolute;
+  top: 0; right: -14px;
+  width: 14px;
+  height: 8px;
+  border-radius: 0 999px 999px 0;
+  background: repeating-linear-gradient(
+    135deg, var(--status-overdue), var(--status-overdue) 2px, #fff 2px, #fff 4px
+  );
+}
+.runway-caption {
+  margin-top: 4px;
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+/* status-overdue-text, not the bare --status-overdue alias: this is small
+   caption TEXT (4.5:1 needed), and --status-overdue resolves to the
+   -solid variant (only guaranteed at the 3:1 non-text/graphical-object
+   threshold) -- caught by an axe-core color-contrast failure on the
+   overdue-tinted row background specifically. */
+.runway-caption .is-overdue { color: var(--status-overdue-caption); font-weight: 600; }
+
+/* ---- Filter bar ----------------------------------------------------------*/
+.filter-bar {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+}
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  background: var(--signal-tint);
+  color: var(--signal-strong);
+  border-radius: 999px;
+  padding: 3px var(--space-2);
+  border: 1px solid transparent;
+  text-decoration: none;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+.filter-chip:hover {
+  background: var(--signal);
+  color: #fff;
+}
+.summary-tile {
+  display: block;
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  border-radius: var(--radius-md);
+  width: 100%;
+  text-align: left;
+  transition: border-color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
+}
+.summary-tile:hover { border-color: var(--border-strong); }
+.summary-tile.is-active {
+  border-color: var(--signal);
+  background: var(--signal-tint);
+  box-shadow: inset 0 0 0 1px var(--signal);
+}
+
+/* ---- Empty state ---------------------------------------------------------*/
+.empty-state {
+  text-align: center;
+  padding: var(--space-12) var(--space-4);
+  color: var(--text-muted);
+}
+.empty-state .empty-state-title {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: var(--text-md);
+  margin-bottom: var(--space-1);
+}
+
+/* ---- Chart card ------------------------------------------------------- */
+.chart-card canvas { max-height: 260px; }
+.chart-caption {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  margin-top: var(--space-2);
+}
+.chart-empty {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.chart-skeleton {
+  min-height: 200px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--surface-sunken) 25%, #f4f5f7 37%, var(--surface-sunken) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chart-skeleton { animation: none; }
+}
+@keyframes shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* ---- Sticky action bar (long forms) ------------------------------------ */
+.sticky-action-bar {
+  position: sticky;
+  bottom: 0;
+  background: var(--surface-raised);
+  border-top: 1px solid var(--border);
+  padding: var(--space-3) var(--space-4);
+  margin: var(--space-4) calc(var(--space-4) * -1) 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* ---- Responsive: tables collapse to stacked cards below 768px ---------- */
+@media (max-width: 767.98px) {
+  .table-responsive-stack thead { display: none; }
+  .table-responsive-stack, .table-responsive-stack tbody, .table-responsive-stack tr, .table-responsive-stack td {
+    display: block; width: 100%;
+  }
+  .table-responsive-stack tr {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-3);
+    padding: var(--space-3);
+  }
+  .table-responsive-stack td {
+    border: none !important;
+    padding: var(--space-1) 0 !important;
+    height: auto !important;
+  }
+  .table-responsive-stack td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .runway { max-width: none; }
+
+  /* Touch targets >= 44px on mobile, for actually-interactive controls
+     only -- desktop keeps the denser .btn-sm sizing since a mouse
+     doesn't need the same tap tolerance, and non-interactive elements
+     (status badges) are left alone so they don't bloat the stacked
+     card layout for no accessibility benefit. */
+  .btn-sm, .page-link, a.filter-chip {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 576px) {
+  .kpi-primary .kpi-value { font-size: var(--text-xl); }
+}
+
+/* ==========================================================================
+   Training Portal additions -- this app's own components, on top of the
+   Learning Portal design system copied verbatim above. Same rule: only the
+   semantic token layer from tokens.css, never a hardcoded colour.
+   ========================================================================== */
+
+/* ---- Lesson content (sanitised module HTML, see app/services/content.py) */
 .lesson-content h2, .lesson-content h3 {
-  margin-top: 1.5rem;
+  font-family: var(--font-display);
+  margin-top: var(--space-6);
 }
-
-.lesson-content p {
-  line-height: 1.6;
-}
-
+.lesson-content p { line-height: var(--leading-normal); }
 .lesson-content pre {
-  background: #f5f5f5;
-  padding: 0.75rem;
-  border-radius: 4px;
+  background: var(--surface-sunken);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
   overflow-x: auto;
 }
+.lesson-content table { width: 100%; margin: var(--space-4) 0; }
+.lesson-content img { max-width: 100%; height: auto; }
 
-.lesson-content table {
-  width: 100%;
-  margin: 1rem 0;
+/* ---- Login/register full-bleed shell: form gets more room than the
+   Learning Portal's single login field pair, so allow a wider card. */
+.login-card.is-wide { max-width: 440px; }
+
+/* ---- Assessment question nav grid (answered/unanswered/current/flagged) */
+.question-nav-item { position: relative; }
+.question-nav-item .flag-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warning-solid);
+  border: 1px solid var(--surface-raised);
 }
 
-.lesson-content img {
-  max-width: 100%;
-  height: auto;
-}
+/* ---- Timer -------------------------------------------------------------- */
+.timer-value { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
+.timer-value.is-warning { color: var(--warning); }
+.timer-value.is-danger { color: var(--danger); }

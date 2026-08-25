@@ -1,0 +1,10 @@
+{# Same category = same colour everywhere this chip is used. Reuses the
+   design system's existing four category hues rather than inventing a
+   fifth -- our course categories ("Security", "Compliance", ...) map onto
+   the closest existing hue instead of adding a new one. #}
+{% set _category_slugs = {'Compliance': 'compliance', 'Security': 'technical', 'Technical': 'technical', 'Leadership': 'leadership', 'Soft Skills': 'soft-skills'} %}
+
+{% macro category_chip(category_value) %}
+  {% set slug = _category_slugs.get(category_value, 'compliance') %}
+  <span class="category-chip category-{{ slug }}">{{ category_value }}</span>
+{% endmacro %}

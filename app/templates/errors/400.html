@@ -1,9 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Bad request{% endblock %}
+{% block title %}400 Bad Request{% endblock %}
+{% block page_title %}Bad request{% endblock %}
 {% block content %}
 <div class="text-center py-5">
-  <h1 class="display-6">400 — Bad request</h1>
-  <p class="text-muted">The request could not be processed.</p>
-  <a class="btn btn-primary" href="{{ url_for('training.catalogue') }}">Back to training</a>
+  <h1 class="display-4">400</h1>
+  <p class="lead">The request could not be processed.</p>
+  <a href="{{ url_for('training.catalogue') }}" class="btn btn-primary">Back to training</a>
 </div>
 {% endblock %}

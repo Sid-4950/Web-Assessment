@@ -32,17 +32,22 @@ def create_app(config_name: str | None = None) -> Flask:
     from app.training import training_bp
     from app.assessment import assessment_bp
     from app.results import results_bp, verify_bp
+    from app.info import info_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(training_bp, url_prefix="/training")
     app.register_blueprint(assessment_bp, url_prefix="/assessment")
     app.register_blueprint(results_bp, url_prefix="/results")
     app.register_blueprint(verify_bp)
+    app.register_blueprint(info_bp)
 
     from app.services.time_utils import format_local, to_local
 
     app.jinja_env.filters["local_time"] = format_local
     app.jinja_env.filters["to_local"] = to_local
+
+    register_context_processors(app)
+    register_template_helpers(app)
 
     @app.route("/")
     def index():
@@ -73,3 +78,47 @@ def create_app(config_name: str | None = None) -> Flask:
         return render_template("errors/500.html", error=e), 500
 
     return app
+
+
+def register_context_processors(app: Flask) -> None:
+    """Supplies every template with the masthead/footer chrome data: app
+    version and environment name for the footer, the render-time
+    timestamp shown as "Data as of", and a cache-busting asset version
+    helper. Mirrors the Learning Portal design system's chrome contract.
+    """
+    import os as _os
+
+    from app.services.time_utils import utcnow
+
+    @app.context_processor
+    def inject_chrome_context():
+        return {
+            "app_version": app.config.get("APP_VERSION", "0.0.0"),
+            "environment_name": app.config.get("ENVIRONMENT_NAME", "development"),
+            "is_production": app.config.get("ENVIRONMENT_NAME") == "production",
+            "data_freshness": utcnow(),
+        }
+
+    def asset_version(static_path: str) -> str:
+        """mtime of a static file, for a cache-busting ?v= query string --
+        no build-step/Flask-Assets dependency needed."""
+        full_path = _os.path.join(app.static_folder, static_path)
+        try:
+            return str(int(_os.path.getmtime(full_path)))
+        except OSError:
+            return "0"
+
+    app.jinja_env.globals["asset_version"] = asset_version
+
+
+def register_template_helpers(app: Flask) -> None:
+    def user_initials(full_name: str) -> str:
+        """Presentation-only helper for the masthead's avatar."""
+        parts = [p for p in (full_name or "").split() if p]
+        if not parts:
+            return "?"
+        if len(parts) == 1:
+            return parts[0][0].upper()
+        return (parts[0][0] + parts[-1][0]).upper()
+
+    app.jinja_env.globals["user_initials"] = user_initials

@@ -1,0 +1,79 @@
+{#- Two-band masthead. Band 1 (identity/nav/account) is saturated chrome;
+   band 2 (page context) is quieter and sits under it. Included once from
+   base.html -- no page duplicates this markup, they only fill the
+   page_title / page_action / page_filters / page_breadcrumb blocks that
+   base.html captured into _page_title / _page_action / _page_filters /
+   _page_breadcrumb before this include. -#}
+<header class="masthead">
+  <div class="masthead-band1">
+    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap" style="min-height: 56px;">
+      <div class="d-flex align-items-center gap-4">
+        <a class="wordmark" href="{{ url_for('training.catalogue') }}" aria-label="Training Portal home">
+          <svg class="wordmark-mark" width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+            <circle cx="13" cy="13" r="10.5" stroke="currentColor" stroke-width="2"/>
+            <path d="M13 13V4.5A8.5 8.5 0 0 1 21.5 13H13Z" fill="currentColor"/>
+            <circle cx="13" cy="13" r="2" fill="currentColor"/>
+          </svg>
+          <span>Training Portal</span>
+        </a>
+
+        <nav aria-label="Primary" class="d-none d-lg-block">
+          <ul class="primary-nav">
+            <li><a class="{{ 'active' if request.endpoint and request.endpoint.startswith('training.') }}" href="{{ url_for('training.catalogue') }}">Training</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#navDrawer" aria-controls="navDrawer" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="dropdown user-menu">
+          <button class="user-menu-trigger" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="avatar" aria-hidden="true">{{ user_initials(current_user.full_name) }}</span>
+            <span class="d-none d-md-inline">{{ current_user.full_name }}</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li class="px-3 py-1">
+              <div class="fw-semibold">{{ current_user.full_name }}</div>
+              <div class="text-muted" style="font-size: var(--text-xs);">{{ current_user.email }}</div>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <form action="{{ url_for('auth.logout') }}" method="post" class="px-3">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="dropdown-item px-0">Log out</button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="collapse d-lg-none" id="navDrawer">
+      <nav aria-label="Primary (mobile)" class="container-fluid pb-3">
+        <ul class="primary-nav-mobile">
+          <li><a class="{{ 'active' if request.endpoint and request.endpoint.startswith('training.') }}" href="{{ url_for('training.catalogue') }}">Training</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <div class="masthead-band2">
+    <div class="container-fluid d-flex align-items-start justify-content-between flex-wrap gap-2">
+      <div>
+        {% if _page_breadcrumb and _page_breadcrumb.strip() %}
+        <nav aria-label="Breadcrumb" class="page-breadcrumb">{{ _page_breadcrumb }}</nav>
+        {% endif %}
+        <h1 class="page-title">{{ _page_title }}</h1>
+      </div>
+      {% if _page_action and _page_action.strip() %}
+      <div class="page-action">{{ _page_action }}</div>
+      {% endif %}
+    </div>
+    {% if _page_filters and _page_filters.strip() %}
+    <div class="container-fluid page-filters">{{ _page_filters }}</div>
+    {% endif %}
+  </div>
+</header>

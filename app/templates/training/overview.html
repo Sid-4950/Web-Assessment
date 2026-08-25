@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% from "macros/_status_badge.html" import module_status_badge %}
 {% block title %}{{ course.title }}{% endblock %}
+{% block page_breadcrumb %}<a href="{{ url_for('training.catalogue') }}">Training</a> / {{ course.title }}{% endblock %}
+{% block page_title %}{{ course.title }}{% endblock %}
 {% block content %}
-<a href="{{ url_for('training.catalogue') }}" class="small">&larr; Back to catalogue</a>
-<h1 class="h3 mt-2">{{ course.title }}</h1>
 <p class="text-muted">{{ course.description }}</p>
 
 <div class="row g-4 mt-1">
@@ -14,11 +15,7 @@
         <a href="{{ url_for('training.module_view', code=course.code, order_index=module.order_index) }}">
           {{ module.order_index }}. {{ module.title }}
         </a>
-        {% if module.id in completed_ids %}
-        <span class="badge text-bg-success">Complete</span>
-        {% else %}
-        <span class="badge text-bg-secondary">Not started</span>
-        {% endif %}
+        {{ module_status_badge(module.id in completed_ids) }}
       </li>
       {% endfor %}
     </ul>
@@ -45,11 +42,10 @@
         </ul>
 
         {% if best_result %}
+        {% from "macros/_status_badge.html" import attempt_status_badge %}
         <p class="small mb-3">
-          Best result:
-          <span class="badge {{ 'text-bg-success' if best_result.passed else 'text-bg-danger' }}">
-            {{ best_result.score_percent }}% — {{ 'Passed' if best_result.passed else 'Failed' }}
-          </span>
+          Best result: {{ attempt_status_badge(best_result) }}
+          <span class="text-muted">{{ best_result.score_percent }}%</span>
           <a href="{{ url_for('results.show', attempt_id=best_result.id) }}" class="small ms-1">view</a>
         </p>
         {% endif %}
@@ -57,7 +53,7 @@
         {% if eligibility.resume_attempt %}
         <form action="{{ url_for('assessment.start', code=course.code) }}" method="post">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit" class="btn btn-warning w-100">Resume assessment</button>
+          <button type="submit" class="btn btn-outline-primary w-100">Resume assessment</button>
         </form>
         {% if eligibility.resume_attempt.expires_at %}
         <p class="small text-muted mt-2">Time remaining: {{ ((eligibility.resume_attempt.expires_at - now).total_seconds() // 60)|int }} min</p>

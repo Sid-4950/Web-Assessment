@@ -1,0 +1,37 @@
+{# Status is always icon + text + colour together -- colour alone never
+   carries the meaning, so this survives greyscale print and colour-vision
+   deficiency. Reuses the same four status hues as the rest of the design
+   system (see tokens.css / DESIGN.md): grey/blue/teal-green/burnt-orange. #}
+
+{% macro module_status_badge(completed) %}
+  {% if completed %}
+    <span class="status-badge status-completed">
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 8.2 7.2 10.5 11.2 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Complete
+    </span>
+  {% else %}
+    <span class="status-badge status-not-started">
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.6"/></svg>
+      Not started
+    </span>
+  {% endif %}
+{% endmacro %}
+
+{% macro attempt_status_badge(attempt) %}
+  {% if attempt.status.value == 'IN_PROGRESS' %}
+    <span class="status-badge status-in-progress">
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M8 8V2.5A5.5 5.5 0 0 1 8 8Z" fill="currentColor"/></svg>
+      In progress
+    </span>
+  {% elif attempt.passed %}
+    <span class="status-badge status-completed">
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 8.2 7.2 10.5 11.2 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Passed
+    </span>
+  {% else %}
+    <span class="status-badge status-overdue">
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M8 5v3.5M8 11h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      {{ 'Expired' if attempt.status.value == 'EXPIRED' else 'Failed' }}
+    </span>
+  {% endif %}
+{% endmacro %}

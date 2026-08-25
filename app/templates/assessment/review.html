@@ -1,13 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Review{% endblock %}
+{% block page_breadcrumb %}<a href="{{ url_for('training.catalogue') }}">Training</a> / <a href="{{ url_for('training.overview', code=course.code) }}">{{ course.title }}</a> / Review{% endblock %}
+{% block page_title %}Review your answers{% endblock %}
 {% block content %}
-<h1 class="h3 mb-1">Review your answers</h1>
-<p class="text-muted">{{ course.title }}</p>
 
 {% if remaining_seconds is not none %}
 <p class="small text-muted">Time remaining: {{ (remaining_seconds // 60) }} min {{ remaining_seconds % 60 }} sec</p>
 {% endif %}
 
+<div class="table-responsive">
 <table class="table">
   <thead>
     <tr><th>#</th><th>Topic</th><th>Status</th><th></th></tr>
@@ -18,15 +19,16 @@
       <td>{{ row.position }}</td>
       <td>{{ row.topic }}</td>
       <td>
-        {% if row.answered %}<span class="badge text-bg-success">Answered</span>
-        {% else %}<span class="badge text-bg-secondary">Unanswered</span>{% endif %}
-        {% if row.flagged %}<span class="badge text-bg-warning ms-1">Flagged</span>{% endif %}
+        {% if row.answered %}<span class="status-badge status-completed">Answered</span>
+        {% else %}<span class="status-badge status-not-started">Unanswered</span>{% endif %}
+        {% if row.flagged %}<span class="status-badge status-in-progress ms-1">Flagged</span>{% endif %}
       </td>
       <td><a href="{{ url_for('assessment.question_view', attempt_id=attempt.id, position=row.position) }}">Go to question</a></td>
     </tr>
     {% endfor %}
   </tbody>
 </table>
+</div>
 
 <div class="card">
   <div class="card-body">

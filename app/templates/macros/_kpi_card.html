@@ -1,0 +1,23 @@
+{# Two variants, deliberately unequal -- KPIs are ranked, not uniform.
+   `primary`: the 1-2 numbers that drive action, large Archivo numeral.
+   `secondary`: supporting context, compact strip. `tone` colours the number
+   itself (danger/good) -- never the whole card, so it stays legible and
+   doesn't compete with real status colour usage in the table below it. #}
+
+{% macro kpi_primary(label, value, suffix='', tone='') %}
+<div class="col-sm-6 col-lg-3">
+  <div class="kpi-primary {% if tone %}tone-{{ tone }}{% endif %}">
+    <div class="kpi-label">{{ label }}</div>
+    <div class="kpi-value numeral">{{ value }}{{ suffix }}</div>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro kpi_secondary(label, value, suffix='') %}
+<div class="col-6 col-sm-4 col-lg-2">
+  <div class="kpi-secondary">
+    <div class="kpi-label">{{ label }}</div>
+    <div class="kpi-value numeral">{{ value }}{{ suffix }}</div>
+  </div>
+</div>
+{% endmacro %}

@@ -1,0 +1,9 @@
+{% macro empty_state(title, body, action_url=None, action_label=None) %}
+<div class="empty-state">
+  <div class="empty-state-title">{{ title }}</div>
+  <p class="mb-0">{{ body }}</p>
+  {% if action_url and action_label %}
+  <a href="{{ action_url }}" class="btn btn-primary btn-sm mt-3">{{ action_label }}</a>
+  {% endif %}
+</div>
+{% endmacro %}

@@ -1,14 +1,21 @@
 {% extends "base.html" %}
+{% from "macros/_category_chip.html" import category_chip %}
+{% from "macros/_status_badge.html" import attempt_status_badge %}
+{% from "macros/_empty_state.html" import empty_state %}
 {% block title %}Catalogue{% endblock %}
+{% block page_title %}Training{% endblock %}
 {% block content %}
-<h1 class="h3 mb-4">Training catalogue</h1>
+
+{% if not cards %}
+  {{ empty_state("No courses are available right now.", "Check back later, or contact the training team if you expected to see something here.") }}
+{% else %}
 <div class="row g-4">
   {% for card in cards %}
   <div class="col-md-6 col-lg-4">
     <div class="card h-100">
       <div class="card-body d-flex flex-column">
-        <span class="badge text-bg-secondary align-self-start mb-2">{{ card.course.category }}</span>
-        <h2 class="h5 card-title">{{ card.course.title }}</h2>
+        {{ category_chip(card.course.category) }}
+        <h2 class="h5 card-title mt-2">{{ card.course.title }}</h2>
         <p class="card-text text-muted small flex-grow-1">{{ card.course.description }}</p>
         <p class="small text-muted mb-1">
           {{ card.course.modules|selectattr('is_active')|list|length }} modules ·
@@ -20,18 +27,15 @@
         <p class="small text-muted mb-3">{{ card.progress.completed }}/{{ card.progress.total }} modules complete</p>
         {% if card.best_result %}
         <p class="small mb-3">
-          Best result:
-          <span class="badge {{ 'text-bg-success' if card.best_result.passed else 'text-bg-danger' }}">
-            {{ card.best_result.score_percent }}% — {{ 'Passed' if card.best_result.passed else 'Failed' }}
-          </span>
+          Best result: {{ attempt_status_badge(card.best_result) }}
+          <span class="text-muted">{{ card.best_result.score_percent }}%</span>
         </p>
         {% endif %}
         <a href="{{ url_for('training.overview', code=card.course.code) }}" class="btn btn-primary mt-auto">Open course</a>
       </div>
     </div>
   </div>
-  {% else %}
-  <p class="text-muted">No courses are available right now.</p>
   {% endfor %}
 </div>
+{% endif %}
 {% endblock %}

@@ -23,6 +23,10 @@ class Config:
 
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-insecure-key-change-me")
 
+    # Footer chrome (see app/__init__.py's register_context_processors).
+    APP_VERSION = os.environ.get("APP_VERSION", "1.0.0")
+    ENVIRONMENT_NAME = os.environ.get("ENVIRONMENT_NAME", "development")
+
     # None here means "not explicitly set"; create_app() fills in a
     # default that points at the Flask instance folder (a relative
     # sqlite:/// URI is resolved against the package root, not the
@@ -89,10 +93,12 @@ class TestingConfig(Config):
     }
     WTF_CSRF_ENABLED = False
     SECRET_KEY = "testing-secret-key"
+    ENVIRONMENT_NAME = "testing"
 
 
 class ProductionConfig(Config):
     DEBUG = False
+    ENVIRONMENT_NAME = "production"
 
 
 config_by_name = {

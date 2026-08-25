@@ -1,0 +1,18 @@
+{# Renders one toast. `category` is a Flask flash category: success/danger/warning/info.
+   Icon + colour + text together -- never colour alone. #}
+{% macro toast(message, category='info') %}
+  {% set cat = 'success' if category == 'success' else 'danger' if category == 'danger' else 'warning' if category == 'warning' else 'info' %}
+  <div class="toast-item toast-{{ cat }}" role="status" data-autodismiss="5000">
+    {% if cat == 'success' %}
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    {% elif cat == 'danger' %}
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M8 5v3.5M8 11h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    {% elif cat == 'warning' %}
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5 14.5 13.5h-13L8 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 6.5v3M8 11.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    {% else %}
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M8 7.5v3.5M8 5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    {% endif %}
+    <span>{{ message }}</span>
+    <button type="button" class="toast-close" aria-label="Dismiss notification">&times;</button>
+  </div>
+{% endmacro %}

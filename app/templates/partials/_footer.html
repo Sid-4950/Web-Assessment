@@ -1,0 +1,36 @@
+{#- An internal-tool footer: quieter than the masthead, not another surface
+   competing for attention. Never sticky. -#}
+<footer class="app-footer">
+  <div class="container-fluid">
+    <div class="row g-4">
+      <div class="col-6 col-md-3">
+        <div class="footer-heading">Help</div>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('info.help_page') }}">Contact the training team</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="footer-heading">Policies</div>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('info.policy', slug='assessment') }}">Assessment policy</a></li>
+          <li><a href="{{ url_for('info.policy', slug='privacy') }}">Data &amp; privacy</a></li>
+          <li><a href="{{ url_for('info.policy', slug='accessibility') }}">Accessibility statement</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="footer-heading">System</div>
+        <ul class="footer-links">
+          <li>Version {{ app_version }}</li>
+          {% if not is_production %}
+          <li><span class="env-badge">{{ environment_name }}</span></li>
+          {% endif %}
+          <li>Data as of {{ data_freshness.strftime('%b %d, %Y, %I:%M %p') }} UTC</li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="footer-heading">Training Portal</div>
+        <p class="footer-copy">&copy; {{ data_freshness.year }} Your organisation.<br>Internal use only.</p>
+      </div>
+    </div>
+  </div>
+</footer>

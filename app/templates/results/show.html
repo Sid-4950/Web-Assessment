@@ -1,32 +1,30 @@
 {% extends "base.html" %}
+{% from "macros/_kpi_card.html" import kpi_primary, kpi_secondary %}
 {% block title %}Result{% endblock %}
+{% block page_breadcrumb %}<a href="{{ url_for('training.catalogue') }}">Training</a> / <a href="{{ url_for('training.overview', code=course.code) }}">{{ course.title }}</a> / Result{% endblock %}
+{% block page_title %}Assessment result{% endblock %}
 {% block content %}
 <div class="card mb-4">
   <div class="card-body">
-    <h1 class="h3 mb-1">{{ 'Passed' if attempt.passed else 'Failed' }}</h1>
+    <h1 class="h3 mb-1" style="color: {{ 'var(--status-completed)' if attempt.passed else 'var(--status-overdue)' }};">
+      {{ 'Passed' if attempt.passed else 'Failed' }}
+    </h1>
     <p class="text-muted mb-3">{{ course.title }} — attempt {{ attempt.attempt_number }}</p>
-    <div class="row">
-      <div class="col-sm-4">
-        <div class="small text-muted">Score</div>
-        <div class="h4">{{ attempt.score_percent }}%</div>
-      </div>
-      <div class="col-sm-4">
-        <div class="small text-muted">Pass mark</div>
-        <div class="h4">{{ course.pass_mark_percent }}%</div>
-      </div>
-      <div class="col-sm-4">
-        <div class="small text-muted">Points</div>
-        <div class="h4">{{ attempt.points_awarded }} / {{ attempt.points_possible }}</div>
-      </div>
+
+    <div class="row g-3">
+      {{ kpi_primary('Score', attempt.score_percent, '%', 'good' if attempt.passed else 'danger') }}
+      {{ kpi_secondary('Pass mark', course.pass_mark_percent, '%') }}
+      {{ kpi_secondary('Points', attempt.points_awarded ~ ' / ' ~ attempt.points_possible) }}
+      {% if time_taken %}
+      {{ kpi_secondary('Time taken', (time_taken.total_seconds() // 60)|int ~ ' min') }}
+      {% endif %}
     </div>
-    {% if time_taken %}
-    <p class="small text-muted mt-2">Time taken: {{ (time_taken.total_seconds() // 60)|int }} min {{ (time_taken.total_seconds() % 60)|int }} sec</p>
-    {% endif %}
+
     {% if attempt.status.value == 'EXPIRED' %}
-    <p class="small text-warning">This attempt was closed automatically when the time limit expired.</p>
+    <p class="small text-warning mt-3 mb-0">This attempt was closed automatically when the time limit expired.</p>
     {% endif %}
 
-    <div class="d-flex gap-2 mt-3">
+    <div class="d-flex gap-2 mt-4">
       <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('results.print_view', attempt_id=attempt.id) }}" target="_blank">Print result</a>
       {% if attempt.passed %}
       <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('results.certificate', attempt_id=attempt.id) }}" target="_blank">View certificate</a>
@@ -36,7 +34,8 @@
 </div>
 
 <h2 class="h5">Score by topic</h2>
-<table class="table mb-4">
+<div class="table-responsive mb-4">
+<table class="table">
   <thead><tr><th>Topic</th><th>Points</th><th>Percent</th></tr></thead>
   <tbody>
     {% for t in topics %}
@@ -53,6 +52,7 @@
     {% endfor %}
   </tbody>
 </table>
+</div>
 
 <h2 class="h5">Question review</h2>
 <div class="mb-4">
@@ -61,7 +61,7 @@
     <div class="card-body">
       <div class="d-flex justify-content-between">
         <strong>Q{{ row.position }}. {{ row.text }}</strong>
-        <span class="badge {{ 'text-bg-success' if row.is_correct else 'text-bg-danger' }}">
+        <span class="status-badge {{ 'status-completed' if row.is_correct else 'status-overdue' }}">
           {{ 'Correct' if row.is_correct else 'Incorrect' }}
         </span>
       </div>
